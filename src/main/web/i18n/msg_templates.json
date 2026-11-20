@@ -16,13 +16,16 @@
   "{0} is registered",
   "Enter a valid arrival date and time.",
   "Enter a valid departure date and time.",
-  "Legacy quote calculated for {0}.",
-  "Modern quote calculated for {0}.",
   "{0} is already checked in to {1}.",
   "{0} is currently full.",
   "{0} checked in to {1}.",
   "{0} is not currently checked in.",
   "{0} checked out · {1} · {2}",
   "{0} is not present in the vehicle registry.",
-  "{0} days · {1} hours · {2} min"
+  "{0} days · {1} hours · {2} min",
+  "No exchange rate available for {0}. Amounts remain in NZD.",
+  "{0} checked in to {1} at {2}.",
+  "{0} checked out from {1} at {2}.",
+  "Landed {0}",
+  "Departed {0}"
 ]

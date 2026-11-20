@@ -1,0 +1,25 @@
+[dir="rtl"] :is(.vehicle-list-item, .free-count) {
+  text-align: start;
+}
+[dir="rtl"] .history-hint {
+  border-left: 0;
+  border-right: 3px solid #8ba95b;
+}
+[dir="rtl"] .registry-header-stats {
+  margin-left: 0;
+  margin-inline-start: auto;
+}
+[dir="rtl"] .registry-header-stats strong {
+  margin-right: 0;
+  margin-inline-end: 4px;
+}
+:is(
+  #vehicleReg,
+  #regPlate,
+  #histVin,
+  input[type="email"],
+  input[type="date"],
+  input[type="datetime-local"]
+) {
+  direction: ltr;
+}

@@ -1,33 +1,31 @@
 import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { compile } from "tailwindcss";
+import * as sass from "sass";
 
 const root = dirname(fileURLToPath(import.meta.url));
 export const projectRoot = resolve(root, "..");
 process.chdir(root);
-const require = createRequire(import.meta.url);
 
-function runMaven(args) {
-  return new Promise((resolvePromise, reject) => {
-    const windows = process.platform === "win32";
+function runMaven(args: string[]): Promise<void> {
+  return new Promise<void>((resolvePromise, reject) => {
+    const windows: boolean = process.platform === "win32";
     const child = spawn(
       windows ? "cmd.exe" : "mvn",
       windows ? ["/d", "/s", "/c", `mvn.cmd ${args.join(" ")}`] : args,
       { cwd: projectRoot, stdio: "inherit" },
     );
-    child.on("error", (error) =>
+    child.on("error", (error: Error): void =>
       reject(
         new Error(
           `Cannot start Maven. Install it and add its bin directory to PATH. ${error.message}`,
         ),
       ),
     );
-    child.on("exit", (code) =>
+    child.on("exit", (code: number | null): void =>
       code === 0
         ? resolvePromise()
         : reject(new Error(`Maven failed (${code}); check the output above.`)),
@@ -35,21 +33,24 @@ function runMaven(args) {
   });
 }
 
-export function checkDom() {
-  const read = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
+export function checkDom(): void {
+  const read = (path: string): string =>
+    readFileSync(fileURLToPath(new URL(path, import.meta.url)), "utf8");
   const html = read("../src/main/web/index.html");
   const java = read("../src/main/java/airport/web/AirportParkingWebApp.java");
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
   const unique = new Set(ids);
-  const problems = [];
+  const problems: string[] = [];
   if (unique.size !== ids.length) problems.push("Duplicate HTML IDs");
   const references = [
     ...html.matchAll(/\b(?:for|aria-controls|aria-labelledby|aria-describedby)="([^"]+)"/g),
-  ].flatMap((match) => match[1].split(/\s+/));
+  ].flatMap((match) => (match[1] ?? "").split(/\s+/));
   const methods =
     "onClick|onEnter|onInput|onChange|onDataClick|text|setVisible|setActiveButton|setValue|value|setButtonText|setClassName|setHtml|setDisabled|setMessageBox";
   references.push(
-    ...[...java.matchAll(new RegExp(`(?:${methods})\\("([^"]+)"`, "g"))].map((match) => match[1]),
+    ...[...java.matchAll(new RegExp(`(?:${methods})\\("([^"]+)"`, "g"))].map(
+      (match) => match[1] ?? "",
+    ),
   );
   for (const id of new Set(references))
     if (!unique.has(id)) problems.push(`Missing HTML element: ${id}`);
@@ -59,7 +60,7 @@ export function checkDom() {
   console.log("HTML IDs, label/ARIA references and Java control bindings agree.");
 }
 
-export function runChecks() {
+export function runChecks(): void {
   checkDom();
   const result = spawnSync(process.execPath, ["../node_modules/typescript/bin/tsc", "--noEmit"], {
     cwd: root,
@@ -69,71 +70,43 @@ export function runChecks() {
   if (result.status !== 0) throw new Error("TypeScript validation failed.");
 }
 
-export async function compileJava(clean = false) {
+export async function compileJava(clean: boolean = false): Promise<void> {
   await rm("../target/javascript", { recursive: true, force: true });
   await runMaven(clean ? ["-B", "clean", "process-classes"] : ["-B", "process-classes"]);
   await requireRuntime();
 }
 
-async function requireRuntime() {
+async function requireRuntime(): Promise<void> {
   const path = "../target/javascript/airport-parking.js";
   if (!(await stat(path)).size) throw new Error(`TeaVM generated an empty ${path}`);
 }
 
-export async function copyRuntime() {
+export async function copyRuntime(): Promise<void> {
   await requireRuntime();
   await copyFile("../target/javascript/airport-parking.js", "../dist/airport-parking.js");
 }
 
-export async function copyHtml() {
+export async function copyHtml(): Promise<void> {
   await copyFile("../src/main/web/index.html", "../dist/index.html");
 }
 
-export async function buildStyles() {
-  const html = await readFile(resolve(projectRoot, "src/main/web/index.html"), "utf8");
-
-  const candidates = [
-    ...new Set(
-      [...html.matchAll(/class="([^"]*)"/g)]
-        .flatMap((match) => match[1].split(/\s+/))
-        .filter((name) => name.startsWith("tw:")),
-    ),
-  ];
-
-  const input = resolve(projectRoot, "src/main/web/style.css");
-
-  const compiler = await compile(await readFile(input, "utf8"), {
-    base: dirname(input),
-    from: input,
-
-    async loadStylesheet(id, base) {
-      const path = id.startsWith(".") ? resolve(base, id) : require.resolve(id);
-
-      return {
-        path,
-        base: dirname(path),
-        content: await readFile(path, "utf8"),
-      };
-    },
-  });
+export async function buildStyles(): Promise<void> {
+  const input = resolve(projectRoot, "src/main/web/style.scss");
+  const compiled = sass.compile(input, { style: "expanded" });
 
   await build({
     stdin: {
-      contents:
-        '@import "@awesome.me/webawesome/dist/styles/themes/default.css";\n' +
-        compiler.build(candidates),
+      contents: `@import "@awesome.me/webawesome/dist/styles/themes/default.css";\n${compiled.css}`,
       loader: "css",
       resolveDir: projectRoot,
     },
-
     bundle: true,
     minify: true,
-
     outfile: resolve(projectRoot, "dist/style.css"),
   });
 }
 
-export async function runBuild({ cleanJava = true } = {}) {
+export async function runBuild({ cleanJava = true }: { cleanJava?: boolean } = {}): Promise<void> {
   runChecks();
 
   console.log("==> Compiling Java / TeaVM...");
@@ -157,8 +130,8 @@ export async function runBuild({ cleanJava = true } = {}) {
   await copyHtml();
   await copyRuntime();
 
-  const notices = [];
-  async function licenses(dir) {
+  const notices: string[] = [];
+  async function licenses(dir: string): Promise<void> {
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) await licenses(path);
@@ -177,14 +150,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const command = process.argv[2];
   const task =
     command === "--check"
-      ? async () => runChecks()
+      ? async (): Promise<void> => runChecks()
       : command === "--clean"
         ? async () => {
             await rm("../dist", { recursive: true, force: true });
             await runMaven(["clean"]);
           }
         : runBuild;
-  task().catch((error) => {
+  task().catch((error: unknown): void => {
     console.error(error);
     process.exit(1);
   });

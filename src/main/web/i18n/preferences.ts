@@ -1,6 +1,6 @@
-import { fbLatinAlphLangs, fbNativeLangs } from "./lang-names.ts";
-import { catalogs, localeCodes } from "./locale-catalogs.ts";
-import templates from "./message-templates.json";
+import { fbLatinAlphLangs, fbNativeLangs } from "./lang_names.ts";
+import { catalogs, localeCodes } from "./locale_catalogs.ts";
+import templates from "./msg_templates.json";
 
 const root: HTMLElement = document.documentElement;
 const rtl: Set<string> = new Set([
@@ -35,59 +35,81 @@ function read(key: string): string | null {
     return null;
   }
 }
-function save(key: string, value: string): void {
+function save(key: string, val: string): void {
   try {
-    localStorage.setItem(key, value);
+    localStorage.setItem(key, val);
   } catch {}
 }
-function resolveLocale(value: string): string | undefined {
-  const base: string = value.toLowerCase().split("-")[0] ?? "en";
+function resolveLocale(val: string): string | undefined {
+  const base: string = val.toLowerCase().split("-")[0] ?? "en";
   return localeCodes.includes(base) ? base : aliases[base];
 }
 let locale: string =
   resolveLocale(read("seng-locale") ?? "") ??
   navigator.languages.map(resolveLocale).find(Boolean) ??
   "en";
-const rules: { source: string; pattern: RegExp }[] = templates.map(
-  (source: string): { source: string; pattern: RegExp } => ({
-    source,
+const localeFallbacks: Record<string, string> = {
+  nb: "no",
+  nn: "no",
+  tl: "fil",
+  sh: "sr",
+};
+function lookup(key: string): string | undefined {
+  const local: string | undefined = catalogs[locale]?.[key];
+  if (local && local !== key) return local;
+  const fallback: string | undefined = catalogs[localeFallbacks[locale] ?? ""]?.[key];
+  return fallback && fallback !== key ? fallback : local;
+}
+const rules: { src: string; pattern: RegExp }[] = templates.map(
+  (src: string): { src: string; pattern: RegExp } => ({
+    src,
     pattern: new RegExp(
-      `^${source
+      `^${src
         .split(/\{\d+}/)
         .map((part): string => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
         .join("(.+?)")}$`,
     ),
   }),
 );
-function translate(value: string, dynamic = false): string {
-  const key: string = value.trim();
-  const catalog: Record<string, string> = catalogs[locale] ?? catalogs.en ?? {};
-  const direct: string | undefined = catalog[key];
-  if (direct) return value.replace(key, (): string => direct);
-  if (dynamic)
+function localizedLabelFallback(key: string): string | undefined {
+  if (locale === "en") return undefined;
+  if (key === "Parking Rates") {
+    const rates: string | undefined = lookup("Official drive-up rate");
+    return rates && rates !== "Official drive-up rate" ? rates : undefined;
+  }
+  if (key === "View all flight information") {
+    const arrivals: string | undefined = lookup("Arrivals");
+    const departures: string | undefined = lookup("Departures");
+    if (arrivals && departures && arrivals !== "Arrivals" && departures !== "Departures")
+      return `${arrivals} / ${departures}`;
+  }
+  return undefined;
+}
+export function translateMsg(val: string, isDynamic = false): string {
+  const key: string = val.trim();
+  const direct: string | undefined = lookup(key);
+  const translated: string | undefined =
+    direct && direct !== key ? direct : (localizedLabelFallback(key) ?? direct);
+  if (translated) return val.replace(key, (): string => translated);
+  if (isDynamic)
     for (const rule of rules) {
       const match: RegExpMatchArray | null = key.match(rule.pattern);
       if (match) {
-        const translated: string = (catalog[rule.source] ?? rule.source).replace(
+        const translated: string = (lookup(rule.src) ?? rule.src).replace(
           /\{(\d+)}/g,
-          (_: string, index: string): string => {
-            const part: string = match[Number(index) + 1] ?? "";
-            const duration: RegExpExecArray | null = /^(\d+) days · (\d+) hours · (\d+) min$/.exec(
-              part,
-            );
-            if (!duration) return part;
+          (_: string, idx: string): string => {
+            const part: string = match[Number(idx) + 1] ?? "";
+            const dur: RegExpExecArray | null = /^(\d+) days · (\d+) hours · (\d+) min$/.exec(part);
+            if (!dur) return part;
             return (
-              catalog["{0} days · {1} hours · {2} min"] ?? "{0} days · {1} hours · {2} min"
-            ).replace(
-              /\{(\d+)}/g,
-              (_: string, position: string): string => duration[Number(position) + 1] ?? "",
-            );
+              lookup("{0} days · {1} hours · {2} min") ?? "{0} days · {1} hours · {2} min"
+            ).replace(/\{(\d+)}/g, (_: string, pos: string): string => dur[Number(pos) + 1] ?? "");
           },
         );
-        return value.replace(key, (): string => translated);
+        return val.replace(key, (): string => translated);
       }
     }
-  return value;
+  return val;
 }
 function element<T extends HTMLElement>(id: string): T {
   const node: HTMLElement | null = document.getElementById(id);
@@ -102,18 +124,18 @@ interface Source {
   original: string;
   rendered: string;
 }
-const textSources: WeakMap<Text, Source> = new WeakMap<Text, Source>();
-const attributeSources: WeakMap<Element, Map<string, Source>> = new WeakMap<
+const txtSrcs: WeakMap<Text, Source> = new WeakMap<Text, Source>();
+const attributeSrcs: WeakMap<Element, Map<string, Source>> = new WeakMap<
   Element,
   Map<string, Source>
 >();
 
-export function sourceText(node: Node): string {
+export function srcTxt(node: Node): string {
   if (node instanceof Text) {
-    const source: Source | undefined = textSources.get(node);
-    return source?.rendered === node.data ? source.original : node.data;
+    const src: Source | undefined = txtSrcs.get(node);
+    return src?.rendered === node.data ? src.original : node.data;
   }
-  return [...node.childNodes].map(sourceText).join("");
+  return [...node.childNodes].map(srcTxt).join("");
 }
 
 function render(node: Node): void {
@@ -121,40 +143,40 @@ function render(node: Node): void {
     const parent: HTMLElement | null = node.parentElement;
     if (!parent || parent.closest(excluded)) return;
     if (parent.closest("#registrySessionBadge") && node.data.includes("@")) return;
-    const previous: Source | undefined = textSources.get(node);
-    const original: string = previous?.rendered === node.data ? previous.original : node.data;
+    const prev: Source | undefined = txtSrcs.get(node);
+    const original: string = prev?.rendered === node.data ? prev.original : node.data;
     const record: Element | null = parent.closest(
       ".vehicle-meta, #registrationStatus.registered #registrationStatusDetail",
     );
     const rendered: string = record
       ? original.replace(
           /( · )(PETROL|DIESEL|ELECTRIC|GAS|OTHER|NA)$/,
-          (_: string, separator: string, fuel: string): string => separator + translate(fuel),
+          (_: string, separator: string, fuel: string): string => separator + translateMsg(fuel),
         )
-      : translate(original, Boolean(parent.closest(dynamic)));
-    textSources.set(node, { original, rendered });
+      : translateMsg(original, Boolean(parent.closest(dynamic)));
+    txtSrcs.set(node, { original, rendered });
     if (node.data !== rendered) node.data = rendered;
     return;
   }
   if (!(node instanceof Element) || node.closest(excluded)) return;
-  let sources: Map<string, Source> | undefined = attributeSources.get(node);
-  if (!sources) {
-    sources = new Map();
-    attributeSources.set(node, sources);
+  let srcs: Map<string, Source> | undefined = attributeSrcs.get(node);
+  if (!srcs) {
+    srcs = new Map();
+    attributeSrcs.set(node, srcs);
   }
   for (const name of ["placeholder", "aria-label", "title"]) {
-    const value: string | null = node.getAttribute(name);
-    if (value === null) continue;
-    const previous: Source | undefined = sources.get(name);
-    const original: string = previous?.rendered === value ? previous.original : value;
-    const rendered: string = translate(original);
-    sources.set(name, { original, rendered });
-    if (value !== rendered) node.setAttribute(name, rendered);
+    const val: string | null = node.getAttribute(name);
+    if (val === null) continue;
+    const prev: Source | undefined = srcs.get(name);
+    const original: string = prev?.rendered === val ? prev.original : val;
+    const rendered: string = translateMsg(original);
+    srcs.set(name, { original, rendered });
+    if (val !== rendered) node.setAttribute(name, rendered);
   }
   for (const child of node.childNodes) render(child);
 }
-const observer = new MutationObserver((records: MutationRecord[]): void => {
-  observer.disconnect();
+const obs = new MutationObserver((records: MutationRecord[]): void => {
+  obs.disconnect();
   for (const record of records) {
     if (record.type === "childList") for (const added of record.addedNodes) render(added);
     else render(record.target);
@@ -162,7 +184,7 @@ const observer = new MutationObserver((records: MutationRecord[]): void => {
   observe();
 });
 function observe(): void {
-  observer.observe(document.body, {
+  obs.observe(document.body, {
     subtree: true,
     childList: true,
     characterData: true,
@@ -170,8 +192,8 @@ function observe(): void {
     attributeFilter: ["placeholder", "aria-label", "title"],
   });
 }
-const nativeConfirm: (message?: string | undefined) => boolean = window.confirm.bind(window);
-window.confirm = (message?: string): boolean => nativeConfirm(translate(message ?? "", true));
+const nativeConfirm: (msg?: string | undefined) => boolean = window.confirm.bind(window);
+window.confirm = (msg?: string): boolean => nativeConfirm(translateMsg(msg ?? "", true));
 
 const themeButton: HTMLButtonElement = element<HTMLButtonElement>("themeToggle");
 const systemTheme: MediaQueryList = matchMedia("(prefers-color-scheme: dark)");
@@ -227,8 +249,8 @@ const langs: { code: string; native: string; english: string }[] = localeCodes
       b: { code: string; native: string; english: string },
     ): number => langNameCollator.compare(a.english, b.english) || a.code.localeCompare(b.code),
   );
-function norm(value: string): string {
-  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+function norm(val: string): string {
+  return val.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 function renderLangs(): void {
   options.replaceChildren();
@@ -264,7 +286,7 @@ function setLocale(next: string, persist = true): void {
   root.lang = locale;
   root.dir = rtl.has(locale) ? "rtl" : "ltr";
   element("localeCode").textContent = locale.toUpperCase();
-  observer.disconnect();
+  obs.disconnect();
   render(document.body);
   const title: HTMLTitleElement | null = document.querySelector("title");
   if (title) render(title);

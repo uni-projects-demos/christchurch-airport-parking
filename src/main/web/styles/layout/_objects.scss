@@ -1,0 +1,76 @@
+@use "../foundation/mixins" as layout;
+
+.app-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  max-width: 1680px;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.topbar {
+  display: grid;
+  align-items: center;
+}
+
+.brand-block,
+.navigation-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.brand-block,
+.app-nav,
+.header-tools {
+  height: 100%;
+}
+.navigation-row {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.app-nav {
+  display: flex;
+  flex-shrink: 0;
+}
+.header-tools {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+.page {
+  @include layout.fill-viewport-area;
+  overflow: hidden;
+}
+.panel-workspace {
+  @include layout.fill-viewport-area;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.panel-tabs {
+  display: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+}
+.desktop-grid,
+.registration-dashboard {
+  @include layout.three-column-workspace;
+}
+.card {
+  @include layout.scrollable-card;
+}
+.section-heading.compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.registration-auth {
+  @include layout.fill-viewport-area;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+}

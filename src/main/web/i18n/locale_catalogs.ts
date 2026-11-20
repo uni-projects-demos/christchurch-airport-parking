@@ -14,7 +14,6 @@ import arn from "./locales/arn.json";
 import as from "./locales/as.json";
 import ast from "./locales/ast.json";
 import av from "./locales/av.json";
-import ay from "./locales/ay.json";
 import ayr from "./locales/ayr.json";
 import az from "./locales/az.json";
 import ba from "./locales/ba.json";
@@ -169,7 +168,6 @@ import nci from "./locales/nci.json";
 import nd from "./locales/nd.json";
 import nds from "./locales/nds.json";
 import ne from "./locales/ne.json";
-import ng from "./locales/ng.json";
 import nl from "./locales/nl.json";
 import nn from "./locales/nn.json";
 import no from "./locales/no.json";
@@ -258,7 +256,6 @@ import to from "./locales/to.json";
 import tr from "./locales/tr.json";
 import ts from "./locales/ts.json";
 import tt from "./locales/tt.json";
-import tw from "./locales/tw.json";
 import ty from "./locales/ty.json";
 import tzm from "./locales/tzm.json";
 import ug from "./locales/ug.json";
@@ -300,7 +297,7 @@ export const catalogs: Record<string, Record<string, string>> = {
   as,
   ast,
   av,
-  ay,
+  ay: ayr,
   ayr,
   az,
   ba,
@@ -455,7 +452,7 @@ export const catalogs: Record<string, Record<string, string>> = {
   nd,
   nds,
   ne,
-  ng,
+  ng: kj,
   nl,
   nn,
   no,
@@ -544,7 +541,7 @@ export const catalogs: Record<string, Record<string, string>> = {
   tr,
   ts,
   tt,
-  tw,
+  tw: ak,
   ty,
   tzm,
   ug,

@@ -1,23 +1,23 @@
 import { element, itemAt } from "./dom.ts";
-import { sourceText } from "./i18n/preferences.ts";
+import { srcTxt } from "./i18n/preferences.ts";
 
 ((): void => {
-  const title: HTMLElement = element("pageTitle");
-  function updateTitle(): void {
-    if (title.textContent === "Airport parking") {
-      title.textContent = "Christchurch International Airport Parking";
+  const ttl: HTMLElement = element("pageTitle");
+  function updateTtl(): void {
+    if (ttl.textContent === "Airport parking") {
+      ttl.textContent = "Christchurch International Airport Parking";
     }
   }
-  new MutationObserver(updateTitle).observe(title, {
+  new MutationObserver(updateTtl).observe(ttl, {
     childList: true,
     characterData: true,
     subtree: true,
   });
-  updateTitle();
+  updateTtl();
   const tabs: HTMLButtonElement[] = [
     ...document.querySelectorAll<HTMLButtonElement>('.auth-tabs [role="tab"]'),
   ];
-  const message: HTMLElement = element("registryAuthMessage");
+  const msg: HTMLElement = element("registryAuthMessage");
   function activate(tab: HTMLButtonElement, focus: boolean = false): void {
     for (const item of tabs) {
       const selected: boolean = item === tab;
@@ -26,8 +26,8 @@ import { sourceText } from "./i18n/preferences.ts";
       item.classList.toggle("active", selected);
       element(item.getAttribute("aria-controls")).hidden = !selected;
     }
-    message.textContent = "";
-    message.className = "session-message compact-message";
+    msg.textContent = "";
+    msg.className = "session-message compact-message";
     if (focus) tab.focus();
   }
   tabs.forEach((tab: HTMLButtonElement, index: number): void => {
@@ -45,10 +45,10 @@ import { sourceText } from "./i18n/preferences.ts";
     });
   });
   element("logoutOwner").addEventListener("click", (): void => activate(itemAt(tabs, 0)));
-  const duration: HTMLElement = element("quoteDuration");
+  const dur: HTMLElement = element("quoteDuration");
   function updateDuration(): void {
-    const text: string = sourceText(duration).trim();
-    duration.hidden =
+    const text: string = srcTxt(dur).trim();
+    dur.hidden =
       !text ||
       [
         "Use the original pricing rules.",
@@ -57,7 +57,7 @@ import { sourceText } from "./i18n/preferences.ts";
         "Use current rates.",
       ].includes(text);
   }
-  new MutationObserver(updateDuration).observe(duration, {
+  new MutationObserver(updateDuration).observe(dur, {
     childList: true,
     characterData: true,
     subtree: true,
@@ -65,7 +65,7 @@ import { sourceText } from "./i18n/preferences.ts";
   updateDuration();
 
   const compact: MediaQueryList = window.matchMedia("(max-width: 1050px)");
-  type SelectPanel = (index: number, focus?: boolean) => void;
+  type SelectPanel = (idx: number, focus?: boolean) => void;
   const workspaces: Map<HTMLElement, SelectPanel> = new Map<HTMLElement, SelectPanel>();
   document
     .querySelectorAll<HTMLElement>(".panel-workspace")
@@ -78,38 +78,38 @@ import { sourceText } from "./i18n/preferences.ts";
       );
       let selected: number = 0;
       function render(): void {
-        panels.forEach((panel: HTMLElement, index: number): void => {
-          panel.hidden = compact.matches && index !== selected;
+        panels.forEach((panel: HTMLElement, idx: number): void => {
+          panel.hidden = compact.matches && idx !== selected;
           if (compact.matches) {
             panel.setAttribute("role", "tabpanel");
-            panel.setAttribute("aria-labelledby", itemAt(panelTabs, index).id);
+            panel.setAttribute("aria-labelledby", itemAt(panelTabs, idx).id);
           } else {
             panel.removeAttribute("role");
             panel.removeAttribute("aria-labelledby");
           }
-          itemAt(panelTabs, index).setAttribute("aria-selected", String(index === selected));
-          itemAt(panelTabs, index).tabIndex = index === selected ? 0 : -1;
+          itemAt(panelTabs, idx).setAttribute("aria-selected", String(idx === selected));
+          itemAt(panelTabs, idx).tabIndex = idx === selected ? 0 : -1;
         });
         workspace.dataset.panelsReady = "true";
       }
-      function select(index: number, focus: boolean = false): void {
-        selected = index;
+      function select(idx: number, focus: boolean = false): void {
+        selected = idx;
         render();
-        if (focus && compact.matches) itemAt(panelTabs, index).focus();
+        if (focus && compact.matches) itemAt(panelTabs, idx).focus();
       }
-      panelTabs.forEach((tab: HTMLButtonElement, index: number): void => {
-        tab.addEventListener("click", (): void => select(index));
+      panelTabs.forEach((tab: HTMLButtonElement, idx: number): void => {
+        tab.addEventListener("click", (): void => select(idx));
         tab.addEventListener("keydown", (event: KeyboardEvent): void => {
           const keys: Partial<Record<string, number>> = {
-            ArrowRight: (index + 1) % panelTabs.length,
-            ArrowLeft: (index + panelTabs.length - 1) % panelTabs.length,
+            ArrowRight: (idx + 1) % panelTabs.length,
+            ArrowLeft: (idx + panelTabs.length - 1) % panelTabs.length,
             Home: 0,
             End: panelTabs.length - 1,
           };
-          const next: number | undefined = keys[event.key];
-          if (next !== undefined) {
+          const nxt: number | undefined = keys[event.key];
+          if (nxt !== undefined) {
             event.preventDefault();
-            select(next, true);
+            select(nxt, true);
           }
         });
       });
@@ -118,11 +118,11 @@ import { sourceText } from "./i18n/preferences.ts";
           panel.contains(document.activeElement),
         );
         if (focusedPanel >= 0) selected = focusedPanel;
-        const focusedTab: boolean = panelTabs.some(
+        const isFocusedTab: boolean = panelTabs.some(
           (tab: HTMLButtonElement): boolean => tab === document.activeElement,
         );
         render();
-        if (!compact.matches && focusedTab) {
+        if (!compact.matches && isFocusedTab) {
           itemAt(panels, selected)
             .querySelector<HTMLElement>(
               "input, select, wa-button, button:not([data-wa-native-source])",
@@ -140,18 +140,18 @@ import { sourceText } from "./i18n/preferences.ts";
   element("vehicleList").addEventListener("click", (event: MouseEvent): void => {
     if (event.target instanceof Element && event.target.closest("[data-plate]")) openEditor();
   });
-  for (const sourceId of ["message", "registryMessage"]) {
-    const source: HTMLElement = element(sourceId);
+  for (const srdId of ["message", "registryMessage"]) {
+    const src: HTMLElement = element(srdId);
     const copies: HTMLElement[] = [
-      ...document.querySelectorAll<HTMLElement>(`[data-feedback-source="${sourceId}"]`),
+      ...document.querySelectorAll<HTMLElement>(`[data-feedback-source="${srdId}"]`),
     ];
     function syncFeedback(): void {
       for (const copy of copies) {
-        copy.textContent = source.textContent;
-        copy.className = `compact-feedback ${source.className}`;
+        copy.textContent = src.textContent;
+        copy.className = `compact-feedback ${src.className}`;
       }
     }
-    new MutationObserver(syncFeedback).observe(source, {
+    new MutationObserver(syncFeedback).observe(src, {
       childList: true,
       characterData: true,
       subtree: true,
@@ -162,26 +162,26 @@ import { sourceText } from "./i18n/preferences.ts";
   }
 })();
 
-const historyState: HTMLElement = element("vehicleHistTabState");
-const historyTab: HTMLElement = element("vehicleHistTab");
+const histState: HTMLElement = element("vehicleHistTabState");
+const histTab: HTMLElement = element("vehicleHistTab");
 const detailsTab: HTMLElement = element("vehicleDetailsTab");
 function syncHistoryTab(): void {
-  const selected: boolean = historyState.classList.contains("active");
-  historyTab.classList.toggle("active", selected);
+  const selected: boolean = histState.classList.contains("active");
+  histTab.classList.toggle("active", selected);
   for (const [tab, active] of [
-    [historyTab, selected],
+    [histTab, selected],
     [detailsTab, !selected],
   ] as const) {
     tab.setAttribute("aria-selected", String(active));
     tab.tabIndex = active ? 0 : -1;
   }
 }
-new MutationObserver(syncHistoryTab).observe(historyState, {
+new MutationObserver(syncHistoryTab).observe(histState, {
   attributes: true,
   attributeFilter: ["class"],
 });
 syncHistoryTab();
-for (const tab of [detailsTab, historyTab]) {
+for (const tab of [detailsTab, histTab]) {
   tab.addEventListener("keydown", (event: KeyboardEvent): void => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
@@ -189,9 +189,9 @@ for (const tab of [detailsTab, historyTab]) {
       event.key === "Home"
         ? detailsTab
         : event.key === "End"
-          ? historyTab
+          ? histTab
           : tab === detailsTab
-            ? historyTab
+            ? histTab
             : detailsTab;
     target.click();
     target.focus();

@@ -1,0 +1,127 @@
+.parking-rates {
+  inline-size: min(780px, calc(100vw - 24px));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 32px);
+  padding: clamp(16px, 3vw, 28px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 24px 80px #0005;
+
+  &::backdrop {
+    background: #07111bb3;
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-block-end: 20px;
+  }
+
+  &__lots {
+    min-inline-size: 0;
+    margin-inline: 0;
+    padding-inline: 0;
+    border: 0;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-block-end: 10px;
+    margin-block-end: 12px;
+  }
+
+  &__lot {
+    flex: 0 0 auto;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-control);
+    color: var(--ink);
+    background: var(--field);
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+
+    &:hover {
+      border-color: var(--focus);
+    }
+
+    &[aria-pressed="true"] {
+      border-color: var(--focus);
+      box-shadow: inset 0 0 0 1px var(--focus);
+      background: var(--surface);
+    }
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    caption {
+      padding: 14px 16px;
+      background: var(--field);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      text-align: start;
+    }
+
+    th,
+    td {
+      padding: 11px 16px;
+      border-block-start: 1px solid var(--line);
+      text-align: start;
+      font-size: 14px;
+    }
+
+    th {
+      background: var(--field);
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    th:last-child,
+    td:last-child {
+      text-align: end;
+      white-space: nowrap;
+    }
+  }
+
+  &__note {
+    margin-block: 14px 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  &__source {
+    display: inline-block;
+    margin-block-start: 16px;
+    color: var(--ink);
+    font-size: 13px;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (width <= 480px) {
+  .parking-rates {
+    &__table {
+      th,
+      td {
+        padding: 10px;
+        font-size: 13px;
+      }
+    }
+  }
+}

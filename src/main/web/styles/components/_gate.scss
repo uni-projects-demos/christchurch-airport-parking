@@ -1,0 +1,122 @@
+.registration-status {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  margin-top: 12px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f5f7f9;
+}
+.registration-mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e1e7ec;
+  font-size: 13px;
+  font-weight: 750;
+}
+.registration-mark::before {
+  content: "?";
+}
+.registration-status.registered {
+  background: #eff8f2;
+  border-color: #c6e4d2;
+}
+.registration-status.registered .registration-mark {
+  background: var(--green);
+  color: white;
+}
+.registration-status.registered .registration-mark::before {
+  content: "✓";
+}
+.registration-status.unregistered {
+  background: #fff8ed;
+  border-color: #eddfc6;
+}
+.registration-status.unregistered .registration-mark {
+  background: #f5e4c4;
+  color: #76521b;
+}
+.registration-status.unregistered .registration-mark::before {
+  content: "!";
+}
+.registration-copy {
+  display: grid;
+  gap: 0.3125rem;
+}
+.registration-copy strong {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.registration-copy span {
+  color: #65727a;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.gate-focus {
+  margin-top: 16px;
+  padding: 18px;
+  background: #f3f6f8;
+  border: 1px solid #e3e9ed;
+  border-radius: 10px;
+}
+.gate-focus .mini-label {
+  color: var(--muted);
+}
+.gate-focus strong {
+  display: block;
+  font-size: 20px;
+  letter-spacing: -0.025em;
+  margin-top: 8px;
+}
+.mini-meta {
+  display: block;
+  font-size: 13px;
+  color: var(--green);
+  margin-top: 6px;
+}
+.session-message {
+  display: flex;
+  align-items: center;
+  margin-top: 18px;
+  min-height: 64px;
+  padding: 16px;
+  border: 1px solid #e3e9ee;
+  border-radius: 10px;
+  background: #f6f8fa;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #526879;
+  overflow-wrap: anywhere;
+}
+.session-message.success {
+  background: #eef8f1;
+  color: var(--green);
+  border-color: #c6e4d2;
+}
+.session-message.error {
+  background: #fff2f1;
+  color: #a03636;
+  border-color: #ebceca;
+}
+.session-message:not(.success):not(.error),
+.session-message:empty,
+.compact-feedback {
+  display: none;
+}
+
+.gate-receipt {
+  margin-top: 18px;
+
+  .result-label {
+    line-height: 1.6;
+    letter-spacing: normal;
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+}

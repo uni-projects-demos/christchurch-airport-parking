@@ -1,0 +1,24 @@
+@mixin fill-viewport-area {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+@mixin scrollable-card {
+  @include fill-viewport-area;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+@mixin three-column-workspace {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 1.125rem;
+  overflow: hidden;
+}

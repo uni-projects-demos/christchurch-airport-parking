@@ -1,35 +1,37 @@
 {
-  "name": "seng-gui-port-web",
+  "name": "vehicle-park-rego-javafx-web-ui",
   "version": "1.0.0",
-  "description": "Static web UI demo of ported JavaFX GUI software engineering projects completed at the University of Canterbury: (SENG201) Christchurch International Airport Parking, integrated with (SENG301) NZTA WoF Vehicle Registration.",
+  "description": "Web UI demo of ported JavaFX GUI software engineering projects completed at the University of Canterbury: (SENG201) Christchurch International Airport Parking, integrated with (SENG301) NZTA WoF Vehicle Registration.",
   "private": true,
   "type": "module",
   "author": "uni-projects-demos",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/uni-projects-demos/seng201-301-javafx-web-ui.git"
+    "url": "git+https://github.com/uni-projects-demos/vehicle-park-rego-javafx-web-ui.git"
   },
   "bugs": {
-    "url": "https://github.com/uni-projects-demos/seng201-301-javafx-web-ui/issues"
+    "url": "https://github.com/uni-projects-demos/vehicle-park-rego-javafx-web-ui/issues"
   },
   "engines": {
-    "node": ">=24.21.0"
+    "node": ">=26.13"
   },
   "scripts": {
     "clean": "rm -rf dist && mvn clean",
-    "dev": "node scripts/dev.mjs",
-    "build": "node scripts/build.mjs",
+    "dev": "node scripts/dev.ts",
+    "build": "node scripts/build.ts",
     "verify": "biome check . && tsc --noEmit && mvn spotless:check && mvn checkstyle:check",
     "verify:fix": "biome check --write . && tsc --noEmit && mvn spotless:apply && mvn checkstyle:check"
   },
   "devDependencies": {
-    "@awesome.me/webawesome": "3.12.0",
-    "@biomejs/biome": "^2.5.13",
+    "@awesome.me/webawesome": "3.15.0",
+    "@biomejs/biome": "^2.6.8",
+    "@types/node": "24.0.4",
     "esbuild": "0.28.2",
-    "tailwindcss": "4.3.3",
+    "sass": "1.108.2",
     "typescript": "7.0.2"
   },
   "allowScripts": {
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "@parcel/watcher@2.6.0": true
   }
 }

@@ -1,6 +1,6 @@
-import { watch } from "node:fs";
+import { type FSWatcher, watch } from "node:fs";
 import { resolve } from "node:path";
-import { context } from "esbuild";
+import { type BuildContext, context } from "esbuild";
 import {
   buildStyles,
   compileJava,
@@ -9,10 +9,10 @@ import {
   projectRoot,
   runBuild,
   runChecks,
-} from "./build.mjs";
+} from "./build.ts";
 
 await runBuild({ cleanJava: false });
-const ctx = await context({
+const ctx: BuildContext = await context({
   absWorkingDir: projectRoot,
   entryPoints: [resolve(projectRoot, "src/main/web/bootstrap.ts")],
   bundle: true,
@@ -28,12 +28,12 @@ const { port } = await ctx.serve({
 });
 console.log(`Server running: http://localhost:${port}\nRefresh after a successful rebuild.`);
 
-let javaPending = false;
-let javaDirty = false;
-let webPending = false;
-let running = false;
-let timer;
-async function rebuild() {
+let javaPending: boolean = false;
+let javaDirty: boolean = false;
+let webPending: boolean = false;
+let running: boolean = false;
+let timer: ReturnType<typeof setTimeout> | undefined;
+async function rebuild(): Promise<void> {
   if (running) return;
   running = true;
   try {
@@ -61,19 +61,23 @@ async function rebuild() {
     running = false;
   }
 }
-function schedule(javaChanged) {
+function schedule(javaChanged: boolean): void {
   javaPending ||= javaChanged;
   webPending = true;
   clearTimeout(timer);
   timer = setTimeout(rebuild, 150);
 }
-const watchers = [
-  watch(resolve(projectRoot, "src/main/web"), { recursive: true }, () => schedule(false)),
-  watch(resolve(projectRoot, "src/main/java"), { recursive: true }, (_, file) => {
-    if (file?.endsWith(".java")) schedule(true);
-  }),
+const watchers: FSWatcher[] = [
+  watch(resolve(projectRoot, "src/main/web"), { recursive: true }, (): void => schedule(false)),
+  watch(
+    resolve(projectRoot, "src/main/java"),
+    { recursive: true },
+    (_: string, file: string | Buffer | null): void => {
+      if (typeof file === "string" && file.endsWith(".java")) schedule(true);
+    },
+  ),
 ];
-async function stop() {
+async function stop(): Promise<void> {
   clearTimeout(timer);
   for (const watcher of watchers) {
     watcher.close();

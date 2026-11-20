@@ -4,23 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>let t; try { t=localStorage.getItem("seng-theme"); document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"; } catch (_) { document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"; }</script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-GXKDVLFZLS"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    // biome-ignore lint/complexity/noArguments: Google gtag.js requires arguments object
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-GXKDVLFZLS');
+  </script>
   <meta name="theme-color" content="#142c3e">
+  <meta name="flight-feed-url" content="">
   <title>Airport Parking + Vehicle Registration</title>
   <link rel="stylesheet" href="style.css">
   <script src="airport-parking.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <main class="app-shell tw:mx-auto tw:grid tw:grid-rows-[auto_minmax(0,1fr)] tw:overflow-hidden tw:h-dvh tw:max-w-[1680px]">
-    <header class="topbar tw:grid tw:items-center">
-      <div class="brand-block tw:flex tw:items-center tw:min-w-0 tw:h-full">
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
         <span class="brand-symbol" id="pageSymbol" aria-hidden="true">P</span>
         <h1 id="pageTitle">Christchurch International Airport Parking</h1>
         <span id="pageSummary" hidden></span>
       </div>
 
-      <div class="navigation-row tw:flex tw:items-center tw:min-w-0 tw:overflow-x-auto tw:overflow-y-hidden">
-      <nav class="app-nav tw:flex tw:shrink-0 tw:h-full" aria-label="Application sections">
+      <div class="navigation-row">
+      <nav class="app-nav" aria-label="Application sections">
         <button id="navParking" type="button" class="nav-button active">Parking</button>
         <button id="navRego" type="button" class="nav-button">Registration</button>
       </nav>
@@ -30,7 +39,7 @@
         </div>
       </div>
 
-      <div class="header-tools tw:grid tw:items-center tw:min-w-0 tw:h-full">
+      <div class="header-tools">
       <div id="parkingHeaderTools" class="topbar-right">
         <div class="mode-switch">
           <button id="versionLegacy" type="button" class="mode-button">Legacy</button>
@@ -57,20 +66,21 @@
         </button>
         <a id="githubLink" class="icon-button" href="https://github.com/uni-projects-demos/seng201-301-javafx-web-ui" target="_blank" rel="noopener noreferrer" aria-label="GitHub repository" title="GitHub repository">
           <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.49c-2.23.48-2.7-1.08-2.7-1.08-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.22.82 1.22.82.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.72c.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.74.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span class="visually-hidden">GitHub repository</span>
         </a>
       </div>
     </header>
 
-    <section id="parkingPage" class="page tw:min-h-0 tw:min-w-0 tw:h-full tw:overflow-hidden">
-      <div class="panel-workspace parking-workspace tw:grid tw:h-full tw:min-h-0 tw:min-w-0 tw:grid-rows-[minmax(0,1fr)] tw:compact:grid-rows-[auto_minmax(0,1fr)] tw:compact:gap-2.5">
-      <div class="panel-tabs tw:hidden tw:compact:grid tw:grid-cols-3 tw:gap-1 tw:p-1" role="tablist" aria-label="Parking tools">
+    <section id="parkingPage" class="page">
+      <div class="panel-workspace parking-workspace">
+      <div class="panel-tabs" role="tablist" aria-label="Parking tools">
         <button type="button" id="parkingPlanTab" role="tab" aria-controls="parkingPlanPanel" aria-selected="true">Plan</button>
         <button type="button" id="parkingGateTab" role="tab" aria-controls="parkingGatePanel" aria-selected="false" tabindex="-1">Gate</button>
         <button type="button" id="parkingCapacityTab" role="tab" aria-controls="parkingCapacityPanel" aria-selected="false" tabindex="-1">Capacity</button>
       </div>
-      <div class="desktop-grid tw:grid tw:h-full tw:min-h-0 tw:grid-cols-3 tw:grid-rows-[minmax(0,1fr)] tw:gap-4.5 tw:overflow-hidden tw:compact:grid-cols-1 tw:compact:gap-0">
-        <article id="parkingPlanPanel" class="card quote-card tw:flex tw:flex-col tw:h-full tw:min-h-0 tw:min-w-0 tw:overflow-y-auto tw:overflow-x-hidden tw:overscroll-y-contain">
-          <div class="section-heading compact tw:grid tw:grid-cols-1">
+      <div class="desktop-grid">
+        <article id="parkingPlanPanel" class="card quote-card">
+          <div class="section-heading compact">
             <div>
               <h2>Plan</h2>
               
@@ -81,6 +91,38 @@
 
           <label for="quoteParkingLot">Car park</label>
           <select id="quoteParkingLot"></select>
+
+          <label for="quoteCurrency" class="field-gap">Currency</label>
+          <select id="quoteCurrency" translate="no">
+            <option value="NZD">NZD — New Zealand dollar</option>
+            <option value="AUD">AUD — Australian dollar</option>
+            <option value="USD">USD — US dollar</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="GBP">GBP — British pound</option>
+            <option value="CAD">CAD — Canadian dollar</option>
+            <option value="SGD">SGD — Singapore dollar</option>
+            <option value="JPY">JPY — Japanese yen</option>
+            <option value="INR">INR — Indian rupee</option>
+            <option value="SEK">SEK — Swedish krona</option>
+            <option value="CNY">CNY — Chinese yuan</option>
+            <option value="KRW">KRW — South Korean won</option>
+            <option value="TWD">TWD — New Taiwan dollar</option>
+            <option value="HKD">HKD — Hong Kong dollar</option>
+            <option value="MYR">MYR — Malaysian ringgit</option>
+            <option value="THB">THB — Thai baht</option>
+            <option value="IDR">IDR — Indonesian rupiah</option>
+            <option value="PHP">PHP — Philippine peso</option>
+            <option value="CHF">CHF — Swiss franc</option>
+            <option value="VND">VND — Vietnamese dong</option>
+            <option value="NOK">NOK — Norwegian krone</option>
+            <option value="DKK">DKK — Danish krone</option>
+            <option value="ZAR">ZAR — South African rand</option>
+            <option value="BRL">BRL — Brazilian real</option>
+            <option value="MXN">MXN — Mexican peso</option>
+            <option value="AED">AED — UAE dirham</option>
+            <option value="SAR">SAR — Saudi riyal</option>
+            <option value="FJD">FJD — Fijian dollar</option>
+          </select>
 
           <div class="date-grid tight">
             <div>
@@ -101,16 +143,12 @@
             <span id="quoteDuration" class="result-detail">Use the original pricing rules.</span>
           </div>
 
-          <div class="info-strip">
-            <div class="info-kicker" id="selectedLotLabel">Express Park</div>
-            <div id="rateSummary" class="info-text">Legacy pricing rule.</div>
-            <span id="sourceNote" hidden></span>
-          </div>
+          <button id="showParkingRates" type="button" class="button button-outline button-wide" aria-haspopup="dialog" aria-controls="parkingRatesDialog">Parking Rates</button>
           <div class="compact-feedback" data-feedback-source="message" aria-live="polite"></div>
         </article>
 
-        <article id="parkingGatePanel" class="card gate-card tw:flex tw:flex-col tw:h-full tw:min-h-0 tw:min-w-0 tw:overflow-y-auto tw:overflow-x-hidden tw:overscroll-y-contain">
-          <div class="section-heading compact tw:grid tw:grid-cols-1">
+        <article id="parkingGatePanel" class="card gate-card">
+          <div class="section-heading compact">
             <div>
               <h2>Park</h2>
               
@@ -128,7 +166,7 @@
             <div id="vehicleRegMenu" class="vehicle-reg-menu hidden" role="menu" aria-label="My vehicles"></div>
           </div>
 
-          <div id="registrationStatus" class="registration-status unregistered" aria-live="polite">
+          <div id="registrationStatus" class="registration-status unregistered hidden" aria-live="polite">
             <span class="registration-mark" aria-hidden="true"></span>
             <div class="registration-copy">
               <strong id="registrationStatusTitle">Registration required</strong>
@@ -150,11 +188,17 @@
             <button id="checkOut" type="button" class="button button-outline">Check out</button>
           </div>
 
+          <div id="gateReceipt" class="quote-result gate-receipt hidden" aria-live="polite" translate="no">
+            <span id="gateReceiptTitle" class="result-label"></span>
+            <strong id="gateReceiptTotal"></strong>
+            <span id="gateReceiptDuration" class="result-detail"></span>
+          </div>
+
           <div id="message" class="session-message" aria-live="polite">Enter a plate to begin.</div>
         </article>
 
-        <article id="parkingCapacityPanel" class="card capacity-card compact-fit tw:flex tw:flex-col tw:h-full tw:min-h-0 tw:min-w-0 tw:overflow-y-auto tw:overflow-x-hidden tw:overscroll-y-contain">
-          <div class="section-heading compact tw:grid tw:grid-cols-1">
+        <article id="parkingCapacityPanel" class="card capacity-card compact-fit">
+          <div class="section-heading compact">
             <div>
               <h2>Capacity</h2>
               <span id="capacityCaption" hidden></span>
@@ -163,26 +207,31 @@
 
           <div class="divider"></div>
           <div id="capacityList" class="capacity-list"></div>
+          <div class="divider"></div>
+          <div class="flight-actions">
+            <button id="showArrivals" type="button" class="button button-outline button-wide" aria-haspopup="dialog" aria-controls="flightDialog">Arrivals</button>
+            <button id="showDepartures" type="button" class="button button-outline button-wide" aria-haspopup="dialog" aria-controls="flightDialog">Departures</button>
+          </div>
         </article>
       </div>
       </div>
     </section>
 
-    <section id="regoPage" class="page hidden tw:min-h-0 tw:min-w-0 tw:h-full tw:overflow-hidden">
-      <div id="registrationAuth" class="registration-auth tw:flex tw:h-full tw:min-h-0 tw:items-center tw:justify-center">
-        <article class="card auth-card tw:flex tw:flex-col tw:h-full tw:min-h-0 tw:min-w-0 tw:overflow-y-auto tw:overflow-x-hidden tw:overscroll-y-contain" aria-label="Owner account">
+    <section id="regoPage" class="page hidden">
+      <div id="registrationAuth" class="registration-auth">
+        <article class="card auth-card" aria-label="Owner account">
           <div class="auth-tabs" role="tablist" aria-label="Owner account access">
             <button id="authLoginTab" type="button" class="tab-button active" role="tab" aria-selected="true" aria-controls="authLoginPanel">Login</button>
             <button id="authCreateTab" type="button" class="tab-button" role="tab" aria-selected="false" aria-controls="authCreatePanel" tabindex="-1">Create account</button>
           </div>
-          <div id="authLoginPanel" class="auth-panel tw:flex tw:flex-col" role="tabpanel" aria-labelledby="authLoginTab">
+          <div id="authLoginPanel" class="auth-panel" role="tabpanel" aria-labelledby="authLoginTab">
           <label for="loginEmail">Email</label>
           <input id="loginEmail" type="email" autocomplete="username" placeholder="one@test.com">
           <label for="loginPassword" class="field-gap">Password</label>
           <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password">
           <button id="loginOwner" type="button" class="button button-primary button-wide">Login</button>
           </div>
-          <div id="authCreatePanel" class="auth-panel tw:flex tw:flex-col" role="tabpanel" aria-labelledby="authCreateTab" hidden>
+          <div id="authCreatePanel" class="auth-panel" role="tabpanel" aria-labelledby="authCreateTab" hidden>
           <div class="two-field-grid">
             <div>
               <label for="registerForename">Forename</label>
@@ -203,15 +252,15 @@
         </article>
       </div>
 
-      <div id="registrationDashboard" class="panel-workspace registry-workspace hidden tw:grid tw:h-full tw:min-h-0 tw:min-w-0 tw:grid-rows-[minmax(0,1fr)] tw:compact:grid-rows-[auto_minmax(0,1fr)] tw:compact:gap-2.5">
-        <div class="panel-tabs tw:hidden tw:compact:grid tw:grid-cols-3 tw:gap-1 tw:p-1" role="tablist" aria-label="Registration tools">
+      <div id="registrationDashboard" class="panel-workspace registry-workspace hidden">
+        <div class="panel-tabs" role="tablist" aria-label="Registration tools">
           <button type="button" id="registryProfileTab" role="tab" aria-controls="registryProfilePanel" aria-selected="true">Profile</button>
           <button type="button" id="registryVehiclesTab" role="tab" aria-controls="registryVehiclesPanel" aria-selected="false" tabindex="-1">My vehicles</button>
           <button type="button" id="registryEditorTab" role="tab" aria-controls="registryEditorPanel" aria-selected="false" tabindex="-1">Vehicle details</button>
         </div>
-        <div class="registration-dashboard tw:grid tw:h-full tw:min-h-0 tw:grid-cols-3 tw:grid-rows-[minmax(0,1fr)] tw:gap-4.5 tw:overflow-hidden tw:compact:grid-cols-1 tw:compact:gap-0">
-        <article id="registryProfilePanel" class="card profile-card tw:flex tw:flex-col tw:h-full tw:min-h-0 tw:min-w-0 tw:overflow-y-auto tw:overflow-x-hidden tw:overscroll-y-contain">
-          <div class="section-heading compact tw:grid tw:grid-cols-1">
+        <div class="registration-dashboard">
+        <article id="registryProfilePanel" class="card profile-card">
+          <div class="section-heading compact">
             <div>
               <h2 id="ownerNameDisplay">Owner profile</h2>
               <p id="ownerEmailDisplay">—</p>
@@ -258,8 +307,8 @@
           <div class="compact-feedback" data-feedback-source="registryMessage" aria-live="polite"></div>
         </article>
 
-        <article id="registryVehiclesPanel" class="card vehicles-card tw:flex tw:flex-col tw:h-full tw:min-h-0 tw:min-w-0 tw:overflow-y-auto tw:overflow-x-hidden tw:overscroll-y-contain">
-          <div class="section-heading compact tw:grid tw:grid-cols-1">
+        <article id="registryVehiclesPanel" class="card vehicles-card">
+          <div class="section-heading compact">
             <div>
               <h2>My vehicles</h2>
               
@@ -271,9 +320,9 @@
           <div id="registryMessage" class="session-message compact-message" aria-live="polite">Select a vehicle or register a new one.</div>
         </article>
 
-        <article id="registryEditorPanel" class="card vehicle-editor-card tw:flex tw:flex-col tw:h-full tw:min-h-0 tw:min-w-0 tw:overflow-y-auto tw:overflow-x-hidden tw:overscroll-y-contain">
+        <article id="registryEditorPanel" class="card vehicle-editor-card">
           <div class="editor-topline">
-            <div class="section-heading compact tw:grid tw:grid-cols-1">
+            <div class="section-heading compact">
               <div>
                 <h2 id="vehicleEditorTitle">Registration</h2>
                 <span id="vehicleEditorSubtitle" hidden></span>
@@ -369,6 +418,48 @@
       </div>
     </section>
   </main>
+  <dialog id="parkingRatesDialog" class="parking-rates" aria-labelledby="parkingRatesHeading">
+    <div class="parking-rates__header">
+      <h2 id="parkingRatesHeading">Parking Rates</h2>
+      <button id="closeParkingRates" type="button" class="dialog-close" aria-label="Close">×</button>
+    </div>
+    <fieldset id="parkingRatesLots" class="parking-rates__lots" aria-label="Car park"></fieldset>
+    <div class="parking-rates__table-wrap">
+      <table class="parking-rates__table">
+        <caption id="parkingRatesLot" aria-live="polite"></caption>
+        <thead>
+          <tr><th scope="col">Length of stay</th><th id="parkingRatesCurrencyHeading" scope="col">Drive-up rates</th></tr>
+        </thead>
+        <tbody id="parkingRatesRows"></tbody>
+      </table>
+    </div>
+    <p id="parkingRatesNote" class="parking-rates__note" aria-live="polite"></p>
+    <p id="parkingRatesLegacyNote" class="parking-rates__note" hidden>Current drive-up rates only (not legacy pricing).</p>
+    <a class="parking-rates__source" href="https://www.christchurch-airport.co.nz/travellers/parking-and-transport/parking-options/drive-up-rates/" target="_blank" rel="noopener noreferrer">Official drive-up rate</a>
+  </dialog>
+  <dialog id="flightDialog" class="flight-board" aria-labelledby="flightHeading">
+    <div class="flight-board__header">
+      <h2 id="flightHeading">Arrivals</h2>
+      <button id="closeFlightBoard" class="dialog-close" type="button" aria-label="Close">×</button>
+    </div>
+    <p id="flightStatus" class="flight-board__status" role="status" aria-live="polite"></p>
+    <div id="flightTableWrap" class="flight-board__table-wrap" hidden>
+      <table class="flight-board__table">
+        <thead><tr>
+          <th scope="col">Airline</th>
+          <th scope="col">Flight No.</th>
+          <th id="flightLocationHeading" scope="col">Arriving From</th>
+          <th scope="col">Scheduled</th>
+          <th scope="col">Est/Act</th>
+          <th scope="col">Gate</th>
+          <th scope="col">Status</th>
+        </tr></thead>
+        <tbody id="flightRows"></tbody>
+      </table>
+    </div>
+    <p id="flightUpdated" class="flight-board__updated"></p>
+    <a class="flight-board__source" href="https://www.christchurch-airport.co.nz/travellers/flights/arrivals-and-departures/" target="_blank" rel="noopener noreferrer">View all flight information</a>
+  </dialog>
   <dialog id="languageDialog" aria-labelledby="languageHeading">
     <div class="language-heading"><h2 id="languageHeading">Language</h2><button id="closeLanguage" type="button" class="dialog-close" aria-label="Close">×</button></div>
     <label for="languageSearch">Search languages</label>

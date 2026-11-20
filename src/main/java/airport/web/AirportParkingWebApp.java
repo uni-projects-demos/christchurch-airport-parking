@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * TeaVM web app. Airport parking (legacy & modern modes) & vehicle registration
+ * TeaVM app. Airport parking (legacy & modern modes) & vehicle registration
  * pages.
  */
 public final class AirportParkingWebApp {
@@ -67,7 +67,6 @@ public final class AirportParkingWebApp {
 		onInput("vehicleReg", this::vehicleRegChanged);
 		onClick("vehicleRegToggle", this::toggleVehicleRegMenu);
 		onDataClick("vehicleRegMenu", "plate", this::selectGateVehicle);
-		onChange("quoteParkingLot", this::refreshRateSummary);
 		onChange("gateParkingLot", this::refreshHeaderStats);
 
 		// Vehicle registration
@@ -492,7 +491,6 @@ public final class AirportParkingWebApp {
 		populateLotSelect("quoteParkingLot", engine.lots(), 0);
 		populateLotSelect("gateParkingLot", engine.lots(), 0);
 		setVersionUI();
-		refreshRateSummary();
 		refreshHeaderStats();
 		updateCapacities();
 		text("quoteTotal", "—");
@@ -535,25 +533,37 @@ public final class AirportParkingWebApp {
 		}
 		text("quoteTotal", result.total);
 		text("quoteDuration", result.detail);
-		setMessage(result.message, "success");
+		setMessage("", "neutral");
 	}
 
 	private void checkIn() {
 		setVehicleRegMenuOpen(false);
 		ParkingEngine engine = engine();
 		String reg = normalizedRegistration();
-		if (!isValidRegistration(reg, engine) || !isRequireRegisteredVehicle(reg)) {
+		if (!isValidRegistration(reg, engine)) {
+			return;
+		}
+		// Switching modes must not create another session for a parked vehicle.
+		if (isCheckedIn(reg)) {
+			return;
+		}
+		if (!isRequireRegisteredVehicle(reg)) {
 			return;
 		}
 		GateResult result = engine.checkIn(reg, value("gateParkingLot"),
 				LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES));
-		setMessage(result.message, result.type);
+		setMessage(result.isOk ? "" : result.message, result.type);
 		if (result.isOk) {
+			showGateReceipt(result.receipt);
 			updateCapacities();
 			refreshVehicleRegistration();
 			refreshGateVehicleChoices();
 			refreshHeaderStats();
 		}
+	}
+
+	private boolean isCheckedIn(String reg) {
+		return !modern.parkedLotId(reg).isEmpty() || !legacy.parkedLotId(reg).isEmpty();
 	}
 
 	private void checkOut() {
@@ -564,20 +574,14 @@ public final class AirportParkingWebApp {
 			return;
 		}
 		GateResult result = engine.checkOut(reg, LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES));
-		setMessage(result.message, result.type);
+		setMessage(result.isOk ? "" : result.message, result.type);
 		if (result.isOk) {
+			showGateReceipt(result.receipt);
 			updateCapacities();
 			refreshVehicleRegistration();
 			refreshGateVehicleChoices();
 			refreshHeaderStats();
 		}
-	}
-
-	private void refreshRateSummary() {
-		ParkingEngine engine = engine();
-		String lotId = value("quoteParkingLot");
-		text("selectedLotLabel", engine.displayName(lotId));
-		text("rateSummary", engine.rateSummary(lotId));
 	}
 
 	private void refreshHeaderStats() {
@@ -702,48 +706,25 @@ public final class AirportParkingWebApp {
 		return true;
 	}
 
-	private void updateVehicleCheckin(String fuel, String detail, String reg) {
-		if (!fuel.isEmpty()) {
-			detail += " · " + fuel;
-		}
-		String parkedLotId = engine().parkedLotId(reg);
-		if (parkedLotId != null && !parkedLotId.isEmpty()) {
-			syncGateLotToParkedVehicle(reg);
-			detail = reg + " is already checked in to " + engine().displayName(parkedLotId) + ".";
-			showVehicleRegistration(true, true, "Registered vehicle", detail);
-		} else {
-			showVehicleRegistration(true, false, "Registered vehicle", detail);
-		}
-	}
-
 	private boolean isRequireRegisteredVehicle(String reg) {
 		if (!isRegisteredVehicleExists(reg)) {
-			showVehicleRegistration(false, reg + " is not registered",
-					"Check the vehicle registration DB before using the gate.");
+			refreshVehicleRegistration();
 			setMessage(reg + " is not a registered vehicle. Check-in and check-out are blocked.", "error");
 			return false;
 		}
-		String make = registeredVehicleField(reg, "make");
-		String model = registeredVehicleField(reg, "model");
-		String fuel = registeredVehicleField(reg, "fuelType");
-		String detail = make + (model.isEmpty() ? "" : " " + model);
-		updateVehicleCheckin(fuel, detail, reg);
+		refreshVehicleRegistration();
 		return true;
 	}
 
 	private void refreshVehicleRegistration() {
 		String reg = normalizedRegistration();
 		if (reg.isEmpty()) {
+			setVisible("registrationStatus", false);
+			return;
+		}
+		setVisible("registrationStatus", true);
+		if (!engine().isValidRegistration(reg) || !isRegisteredVehicleExists(reg)) {
 			showVehicleRegistration(false, "Registration required", "Only registered vehicles can check in or out.");
-			return;
-		}
-		ParkingEngine engine = engine();
-		if (!engine.isValidRegistration(reg)) {
-			showVehicleRegistration(false, "Invalid plate format", "Enter up to 6 letters or numbers.");
-			return;
-		}
-		if (!isRegisteredVehicleExists(reg)) {
-			showVehicleRegistration(false, "Not registered", reg + " is not present in the vehicle registry.");
 			return;
 		}
 		String make = registeredVehicleField(reg, "make");
@@ -753,20 +734,25 @@ public final class AirportParkingWebApp {
 		String detail = make + (model.isEmpty() ? "" : " " + model);
 		if (!type.isEmpty())
 			detail += " · " + type;
-		updateVehicleCheckin(fuel, detail, reg);
+		if (!fuel.isEmpty())
+			detail += " · " + fuel;
+		showVehicleRegistration(true, "Registered vehicle", detail);
+		syncGateLotToParkedVehicle(reg);
 	}
 
 	private void showVehicleRegistration(boolean isRegistered, String title, String detail) {
-		showVehicleRegistration(isRegistered, false, title, detail);
-	}
-
-	private void showVehicleRegistration(boolean isRegistered, boolean isParked, String title, String detail) {
 		text("registrationStatusTitle", title);
 		text("registrationStatusDetail", detail);
 		setClassName("registrationStatus",
-				isParked
-						? "registration-status parked"
-						: isRegistered ? "registration-status registered" : "registration-status unregistered");
+				isRegistered ? "registration-status registered" : "registration-status unregistered");
+	}
+
+	private void showGateReceipt(GateReceipt receipt) {
+		if (receipt == null) {
+			return;
+		}
+		publishGateReceipt(receipt.reg, receipt.lot, formatDateTime(receipt.timestamp), receipt.total, receipt.detail,
+				receipt.checkedIn);
 	}
 
 	private LocalDateTime readDateTime(String id, String label) {
@@ -833,7 +819,6 @@ public final class AirportParkingWebApp {
 		boolean isValidRegistration(String reg);
 		String parkedLotId(String reg);
 		String displayName(String lotId);
-		String rateSummary(String lotId);
 	}
 
 	private record LotInfo(String id, String label) {
@@ -842,7 +827,14 @@ public final class AirportParkingWebApp {
 	private record QuoteResult(boolean isOk, String total, String detail, String message) {
 	}
 
-	private record GateResult(boolean isOk, String type, String message) {
+	private record GateReceipt(String reg, String lot, LocalDateTime timestamp, String total, String detail,
+			boolean checkedIn) {
+	}
+
+	private record GateResult(boolean isOk, String type, String message, GateReceipt receipt) {
+		private GateResult(boolean isOk, String type, String message) {
+			this(isOk, type, message, null);
+		}
 	}
 
 	private static final class CapacityInfo {
@@ -894,8 +886,7 @@ public final class AirportParkingWebApp {
 			}
 			HashMap<String, String> data = nosy.computeCost(lot.getDuration(arrival, departure));
 			return new QuoteResult(true, data.get("cost"),
-					data.get("days") + " days · " + data.get("hours") + " hours · " + data.get("minutes") + " min",
-					"Legacy quote calculated for " + displayName(lotId) + ".");
+					data.get("days") + " days · " + data.get("hours") + " hours · " + data.get("minutes") + " min", "");
 		}
 
 		@Override
@@ -916,7 +907,8 @@ public final class AirportParkingWebApp {
 			lot.admit(nosy.getVehicle());
 			nosy.getVehicle().setArrival(now);
 			nosy.getVehicle().setParkingLot(lot);
-			return new GateResult(true, "success", reg + " checked in to " + displayName(lotId) + ".");
+			return new GateResult(true, "success", reg + " checked in to " + displayName(lotId) + ".",
+					new GateReceipt(reg, displayName(lotId), now, "NZD 0.00", durationText(now, now), true));
 		}
 
 		@Override
@@ -933,8 +925,10 @@ public final class AirportParkingWebApp {
 					.computeCost(lot.getDuration(vehicle.getArrival(), vehicle.getDeparture()));
 			lot.release(vehicle);
 			vehicle.setParkingLot(null);
-			return new GateResult(true, "success", reg + " checked out · " + data.get("cost") + " · " + data.get("days")
-					+ " days · " + data.get("hours") + " hours · " + data.get("minutes") + " min");
+			String detail = data.get("days") + " days · " + data.get("hours") + " hours · " + data.get("minutes")
+					+ " min";
+			return new GateResult(true, "success", reg + " checked out · " + data.get("cost") + " · " + detail,
+					new GateReceipt(reg, displayName(lot.toString()), now, data.get("cost"), detail, false));
 		}
 
 		@Override
@@ -987,23 +981,6 @@ public final class AirportParkingWebApp {
 			return lotId;
 		}
 
-		@Override
-		public String rateSummary(String lotId) {
-			if (EXPRESS.equals(lotId))
-				return "$5 first hour, then +$3/hr to a $30 daily cap.";
-			if (SHORT.equals(lotId))
-				return "$8 first hour, then +$5/hr to a $35 daily cap.";
-			if (LONG.equals(lotId))
-				return "$6 first hour, then +$4/hr to a $25 daily cap.";
-			if (ECONO.equals(lotId))
-				return "$4 first hour, then +$3/hr to a $20 daily cap.";
-			if (INDOOR.equals(lotId))
-				return "$7 first hour, then +$5/hr to a $32 daily cap.";
-			if (OUTDOOR.equals(lotId))
-				return "$5 first hour, then +$4/hr to a $24 daily cap.";
-			return "Legacy pricing rule.";
-		}
-
 		private String colorFor(String lotId) {
 			if (EXPRESS.equals(lotId))
 				return "#f15a52";
@@ -1027,117 +1004,112 @@ public final class AirportParkingWebApp {
 		private final Map<String, Session> activeSessions = new LinkedHashMap<>();
 
 		private ModernEngine() {
-			lots.put("express", new ModernLot("express", "Express Park", 620, 547, "#f15a52",
-					new Tariff("$3 0-15 min · $12 first hour · $55 first day · $35/day after day 4") {
-						@Override
-						String price(long minutes) {
-							if (minutes <= 15)
-								return money(3);
-							if (minutes <= 30)
-								return money(6);
-							if (minutes <= 45)
-								return money(9);
-							if (minutes <= 60)
-								return money(12);
-							if (minutes <= 120)
-								return money(20);
-							if (minutes <= 180)
-								return money(27);
-							if (minutes <= 240)
-								return money(34);
-							if (minutes <= 1440)
-								return money(55);
-							if (minutes <= 2880)
-								return money(100);
-							if (minutes <= 4320)
-								return money(140);
-							if (minutes <= 5760)
-								return money(175);
-							return money(175 + extraDays(minutes, 5760) * 35L);
-						}
-					}));
-			lots.put("parkride", new ModernLot("parkride", "Park and Ride", 840, 490, "#9778d2",
-					new Tariff("$29 first day · then tiered to $95 by day 4 · +$18/day after") {
-						@Override
-						String price(long minutes) {
-							if (minutes <= 1440)
-								return money(29);
-							if (minutes <= 2880)
-								return money(58);
-							if (minutes <= 4320)
-								return money(77);
-							if (minutes <= 5760)
-								return money(95);
-							return money(95 + extraDays(minutes, 5760) * 18L);
-						}
-					}));
-			lots.put("shortstay", new ModernLot("shortstay", "Short Stay", 740, 561, "#ebb848",
-					new Tariff("$12 first hour · $45 first day · +$26/day after day 4") {
-						@Override
-						String price(long minutes) {
-							if (minutes <= 60)
-								return money(12);
-							if (minutes <= 120)
-								return money(20);
-							if (minutes <= 180)
-								return money(27);
-							if (minutes <= 240)
-								return money(34);
-							if (minutes <= 1440)
-								return money(45);
-							if (minutes <= 2880)
-								return money(86);
-							if (minutes <= 4320)
-								return money(116);
-							if (minutes <= 5760)
-								return money(144);
-							return money(144 + extraDays(minutes, 5760) * 26L);
-						}
-					}));
-			lots.put("longstay", new ModernLot("longstay", "Long Stay", 1020, 798, "#4da9d8",
-					new Tariff("$12 first hour · $45 first day · +$24/day after day 4") {
-						@Override
-						String price(long minutes) {
-							if (minutes <= 60)
-								return money(12);
-							if (minutes <= 120)
-								return money(20);
-							if (minutes <= 180)
-								return money(27);
-							if (minutes <= 240)
-								return money(34);
-							if (minutes <= 1440)
-								return money(45);
-							if (minutes <= 2880)
-								return money(86);
-							if (minutes <= 4320)
-								return money(116);
-							if (minutes <= 5760)
-								return money(132);
-							return money(132 + extraDays(minutes, 5760) * 24L);
-						}
-					}));
-			lots.put("orchard", new ModernLot("orchard", "Orchard Road Car Park", 510, 130, "#7bc35b",
-					new Tariff("$12 up to 2 hrs · $40 first day · +$22/day after day 4") {
-						@Override
-						String price(long minutes) {
-							if (minutes <= 120)
-								return money(12);
-							if (minutes <= 180)
-								return money(20);
-							if (minutes <= 240)
-								return money(26);
-							if (minutes <= 1440)
-								return money(40);
-							if (minutes <= 2880)
-								return money(75);
-							if (minutes <= 4320)
-								return money(104);
-							if (minutes <= 5760)
-								return money(129);
-							return money(129 + extraDays(minutes, 5760) * 22L);
-						}
-					}));
+			lots.put("express", new ModernLot("express", "Express Park", 620, 547, "#f15a52", new Tariff() {
+				@Override
+				String price(long minutes) {
+					if (minutes <= 15)
+						return money(3);
+					if (minutes <= 30)
+						return money(6);
+					if (minutes <= 45)
+						return money(9);
+					if (minutes <= 60)
+						return money(12);
+					if (minutes <= 120)
+						return money(20);
+					if (minutes <= 180)
+						return money(27);
+					if (minutes <= 240)
+						return money(34);
+					if (minutes <= 1440)
+						return money(55);
+					if (minutes <= 2880)
+						return money(100);
+					if (minutes <= 4320)
+						return money(140);
+					if (minutes <= 5760)
+						return money(175);
+					return money(175 + extraDays(minutes, 5760) * 35L);
+				}
+			}));
+			lots.put("parkride", new ModernLot("parkride", "Park and Ride", 840, 490, "#9778d2", new Tariff() {
+				@Override
+				String price(long minutes) {
+					if (minutes <= 1440)
+						return money(29);
+					if (minutes <= 2880)
+						return money(58);
+					if (minutes <= 4320)
+						return money(77);
+					if (minutes <= 5760)
+						return money(95);
+					return money(95 + extraDays(minutes, 5760) * 18L);
+				}
+			}));
+			lots.put("shortstay", new ModernLot("shortstay", "Short Stay", 740, 561, "#ebb848", new Tariff() {
+				@Override
+				String price(long minutes) {
+					if (minutes <= 60)
+						return money(12);
+					if (minutes <= 120)
+						return money(20);
+					if (minutes <= 180)
+						return money(27);
+					if (minutes <= 240)
+						return money(34);
+					if (minutes <= 1440)
+						return money(45);
+					if (minutes <= 2880)
+						return money(86);
+					if (minutes <= 4320)
+						return money(116);
+					if (minutes <= 5760)
+						return money(144);
+					return money(144 + extraDays(minutes, 5760) * 26L);
+				}
+			}));
+			lots.put("longstay", new ModernLot("longstay", "Long Stay", 1020, 798, "#4da9d8", new Tariff() {
+				@Override
+				String price(long minutes) {
+					if (minutes <= 60)
+						return money(12);
+					if (minutes <= 120)
+						return money(20);
+					if (minutes <= 180)
+						return money(27);
+					if (minutes <= 240)
+						return money(34);
+					if (minutes <= 1440)
+						return money(45);
+					if (minutes <= 2880)
+						return money(86);
+					if (minutes <= 4320)
+						return money(116);
+					if (minutes <= 5760)
+						return money(132);
+					return money(132 + extraDays(minutes, 5760) * 24L);
+				}
+			}));
+			lots.put("orchard", new ModernLot("orchard", "Orchard Road Car Park", 510, 130, "#7bc35b", new Tariff() {
+				@Override
+				String price(long minutes) {
+					if (minutes <= 120)
+						return money(12);
+					if (minutes <= 180)
+						return money(20);
+					if (minutes <= 240)
+						return money(26);
+					if (minutes <= 1440)
+						return money(40);
+					if (minutes <= 2880)
+						return money(75);
+					if (minutes <= 4320)
+						return money(104);
+					if (minutes <= 5760)
+						return money(129);
+					return money(129 + extraDays(minutes, 5760) * 22L);
+				}
+			}));
 		}
 
 		@Override
@@ -1157,7 +1129,7 @@ public final class AirportParkingWebApp {
 				return new QuoteResult(false, "—", "", "Select a car park.");
 			}
 			return new QuoteResult(true, lot.tariff.price(minutesBetween(arrival, departure)),
-					durationText(arrival, departure), "Modern quote calculated for " + lot.label + ".");
+					durationText(arrival, departure), "");
 		}
 
 		@Override
@@ -1174,7 +1146,8 @@ public final class AirportParkingWebApp {
 				return new GateResult(false, "error", lot.label + " is currently full.");
 			}
 			activeSessions.put(reg, new Session(reg, lot, now));
-			return new GateResult(true, "success", reg + " checked in to " + lot.label + ".");
+			return new GateResult(true, "success", reg + " checked in to " + lot.label + ".",
+					new GateReceipt(reg, lot.label, now, "NZD 0.00", durationText(now, now), true));
 		}
 
 		@Override
@@ -1184,8 +1157,9 @@ public final class AirportParkingWebApp {
 				return new GateResult(false, "error", reg + " is not currently checked in.");
 			}
 			String total = session.lot.tariff.price(minutesBetween(session.arrival, now));
-			return new GateResult(true, "success",
-					reg + " checked out · " + total + " · " + durationText(session.arrival, now));
+			String detail = durationText(session.arrival, now);
+			return new GateResult(true, "success", reg + " checked out · " + total + " · " + detail,
+					new GateReceipt(reg, session.lot.label, now, total, detail, false));
 		}
 
 		@Override
@@ -1223,12 +1197,6 @@ public final class AirportParkingWebApp {
 			return lot == null ? lotId : lot.label;
 		}
 
-		@Override
-		public String rateSummary(String lotId) {
-			ModernLot lot = lots.get(lotId);
-			return lot == null ? "Official drive-up rate" : lot.tariff.summary;
-		}
-
 		private int currentOccupancy(ModernLot lot) {
 			int sessions = 0;
 			for (Session session : activeSessions.values()) {
@@ -1253,12 +1221,6 @@ public final class AirportParkingWebApp {
 		}
 
 		private abstract static class Tariff {
-			final String summary;
-
-			private Tariff(String summary) {
-				this.summary = summary;
-			}
-
 			abstract String price(long minutes);
 		}
 
@@ -1304,6 +1266,12 @@ public final class AirportParkingWebApp {
 
 	@JSBody(params = {"id", "value"}, script = "document.getElementById(id).textContent = value;")
 	private static native void text(String id, String value);
+
+	@JSBody(params = {"reg", "lot", "timestamp", "total", "detail",
+			"checkedIn"}, script = "window.dispatchEvent(new CustomEvent('parking-gate-receipt', {detail:"
+					+ "{reg:reg,lot:lot,timestamp:timestamp,total:total,detail:detail,checkedIn:checkedIn}}));")
+	private static native void publishGateReceipt(String reg, String lot, String timestamp, String total, String detail,
+			boolean checkedIn);
 
 	@JSBody(params = {"id", "value"}, script = "document.getElementById(id).innerHTML = value;")
 	private static native void setHtml(String id, String value);

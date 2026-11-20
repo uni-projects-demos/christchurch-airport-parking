@@ -1,8 +1,8 @@
-import { enhanceWebAwesome } from "./webawesome-adapter.ts";
+import { enhanceWebAwesome } from "./webawesome_adapter.ts";
 
 const ready: Promise<void> =
   document.readyState === "loading"
-    ? new Promise<void>((resolve: (value: void | PromiseLike<void>) => void): void => {
+    ? new Promise<void>((resolve: (val: void | PromiseLike<void>) => void): void => {
         document.addEventListener("DOMContentLoaded", (): void => resolve(), { once: true });
       })
     : Promise.resolve();
@@ -22,7 +22,7 @@ void Promise.all([
     enhanceWebAwesome();
     document.documentElement.dataset.webawesome = "ready";
   })
-  .catch((error: unknown): void => {
+  .catch((err: unknown): void => {
     document.documentElement.dataset.webawesome = "fallback";
-    console.warn("Web Awesome could not load; native controls remain active.", error);
+    console.warn("Web Awesome could not load; native controls remain active.", err);
   });

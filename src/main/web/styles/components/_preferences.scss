@@ -1,0 +1,106 @@
+.preferences {
+  grid-area: 2 / 2;
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+  z-index: 1;
+  background: var(--navy);
+  padding-inline-start: 12px;
+}
+.navigation-row {
+  grid-column: 1;
+}
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 6px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  border: 1px solid #ffffff40;
+  border-radius: 9px;
+  background: #ffffff0c;
+  color: #f2f6f8;
+  text-decoration: none;
+  padding: 8px;
+  font-size: 12px;
+}
+.icon-button:hover {
+  background: #ffffff20;
+}
+#languageToggle {
+  flex: 0 0 auto;
+  inline-size: max-content;
+  white-space: nowrap;
+}
+#localeCode {
+  white-space: nowrap;
+}
+.sun-icon,
+[data-theme="dark"] .moon-icon {
+  display: none;
+}
+[data-theme="dark"] .sun-icon {
+  display: block;
+}
+#languageDialog {
+  inline-size: min(540px, calc(100vw - 24px));
+  max-block-size: min(680px, calc(100dvh - 32px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 24px 80px #0005;
+}
+#languageDialog::backdrop {
+  background: #07111bb3;
+}
+.language-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block-end: 20px;
+}
+.dialog-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  font-size: 24px;
+}
+.language-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-block-start: 16px;
+}
+.language-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px;
+  text-align: start;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--field);
+  overflow-wrap: anywhere;
+}
+.language-option small {
+  color: var(--muted);
+}
+.language-option[aria-pressed="true"] {
+  border-color: var(--focus);
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+.language-option:hover {
+  border-color: var(--focus);
+}

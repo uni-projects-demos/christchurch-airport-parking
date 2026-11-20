@@ -1,0 +1,43 @@
+.auth-card {
+  width: min(100%, 460px);
+  height: min(100%, 510px);
+}
+.editor-topline {
+  display: grid;
+  gap: 1.125rem;
+}
+.auth-tabs,
+.editor-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: #edf2f5;
+  border-radius: 9px;
+}
+.auth-tabs {
+  margin-bottom: 24px;
+}
+.tab-button,
+.panel-tabs button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  border-radius: 7px;
+  padding: 8px;
+  background: transparent;
+  color: #526879;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.tab-button.active,
+.panel-tabs button[aria-selected="true"] {
+  background: white;
+  color: var(--navy);
+  box-shadow: 0 2px 6px #142c3e10;
+  font-weight: 650;
+}
+.panel-tabs {
+  background: #e0e7ec;
+  border-radius: 10px;
+}

@@ -4,8 +4,8 @@ export function element(id: string | null): HTMLElement {
   return node;
 }
 
-export function itemAt<T>(items: readonly T[], index: number): T {
-  const item: T | undefined = items[index];
-  if (item === undefined) throw new RangeError(`Invalid UI index: ${index}`);
-  return item;
+export function itemAt<T>(items: readonly T[], idx: number): T {
+  const i: T | undefined = items[idx];
+  if (i === undefined) throw new RangeError(`Invalid UI index: ${idx}`);
+  return i;
 }
