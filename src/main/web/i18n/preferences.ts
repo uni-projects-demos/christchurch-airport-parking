@@ -1,32 +1,17 @@
-import { fbLatinAlphLangs, fbNativeLangs } from "./lang_names.ts";
+import { languageName, localeTag } from "./lang_names.ts";
 import { catalogs, localeCodes } from "./locale_catalogs.ts";
 import templates from "./msg_templates.json";
 
 const root: HTMLElement = document.documentElement;
-const rtl: Set<string> = new Set([
-  "ar",
-  "arc",
-  "ckb",
-  "dv",
-  "fa",
-  "hbo",
-  "he",
-  "ks",
-  "ps",
-  "sam",
-  "sd",
-  "syc",
-  "ug",
-  "ur",
-  "yi",
-]);
+const rtl: Set<string> = new Set(["ar", "fa", "he", "ps", "sd", "ur", "yi"]);
 const aliases: Record<string, string> = {
   nb: "no",
   nn: "no",
   iw: "he",
   in: "id",
-  tl: "fil",
-  ay: "ayr",
+  ji: "yi",
+  fil: "tl",
+  nso: "ns",
 };
 function read(key: string): string | null {
   try {
@@ -41,24 +26,17 @@ function save(key: string, val: string): void {
   } catch {}
 }
 function resolveLocale(val: string): string | undefined {
-  const base: string = val.toLowerCase().split("-")[0] ?? "en";
-  return localeCodes.includes(base) ? base : aliases[base];
+  const normalized: string = val.trim().toLowerCase().replaceAll("_", "-");
+  const base: string = normalized.split("-")[0] ?? "en";
+  const candidate: string = aliases[base] ?? base;
+  return localeCodes.includes(candidate) ? candidate : undefined;
 }
 let locale: string =
   resolveLocale(read("seng-locale") ?? "") ??
   navigator.languages.map(resolveLocale).find(Boolean) ??
   "en";
-const localeFallbacks: Record<string, string> = {
-  nb: "no",
-  nn: "no",
-  tl: "fil",
-  sh: "sr",
-};
 function lookup(key: string): string | undefined {
-  const local: string | undefined = catalogs[locale]?.[key];
-  if (local && local !== key) return local;
-  const fallback: string | undefined = catalogs[localeFallbacks[locale] ?? ""]?.[key];
-  return fallback && fallback !== key ? fallback : local;
+  return catalogs[locale]?.[key] ?? catalogs.en?.[key];
 }
 const rules: { src: string; pattern: RegExp }[] = templates.map(
   (src: string): { src: string; pattern: RegExp } => ({
@@ -221,50 +199,35 @@ const dialog: HTMLDialogElement = element<HTMLDialogElement>("languageDialog");
 const langButton: HTMLButtonElement = element<HTMLButtonElement>("languageToggle");
 const search: HTMLInputElement = element<HTMLInputElement>("languageSearch");
 const options: HTMLElement = element("languageOptions");
-function fbLangName(code: string, displayLocale: string): string {
-  if (displayLocale === "en") return fbLatinAlphLangs[code] ?? fbNativeLangs[code] ?? code;
-  return fbNativeLangs[code] ?? code;
-}
-function langName(code: string, displayLocale: string): string {
-  const fallback: string = fbLangName(code, displayLocale);
-  try {
-    const displayed: string | undefined = new Intl.DisplayNames([displayLocale], {
-      type: "language",
-    }).of(code);
-    return displayed && displayed !== code ? displayed : fallback;
-  } catch {
-    return fallback;
-  }
-}
-const langNameCollator: Intl.Collator = new Intl.Collator("en", { sensitivity: "base" });
-const langs: { code: string; native: string; english: string }[] = localeCodes
-  .map((code: string): { code: string; native: string; english: string } => ({
+const langs: { code: string; native: string; english: string }[] = localeCodes.map(
+  (code: string): { code: string; native: string; english: string } => ({
     code,
-    native: fbNativeLangs[code] ?? langName(code, code),
-    english: langName(code, "en"),
-  }))
-  .sort(
-    (
-      a: { code: string; native: string; english: string },
-      b: { code: string; native: string; english: string },
-    ): number => langNameCollator.compare(a.english, b.english) || a.code.localeCompare(b.code),
-  );
+    native: languageName(code, code).name,
+    english: languageName(code, "en").name,
+  }),
+);
 function norm(val: string): string {
   return val.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 function renderLangs(): void {
   options.replaceChildren();
   const query: string = norm(search.value.trim());
-  for (const lang of langs) {
-    if (!norm(`${lang.native} ${lang.english} ${lang.code}`).includes(query)) continue;
+  const collator: Intl.Collator = new Intl.Collator(localeTag(locale), { sensitivity: "base" });
+  const localized = langs.map((lang) => ({ ...lang, label: languageName(lang.code, locale) }));
+  localized.sort(
+    (a, b) => collator.compare(a.label.name, b.label.name) || a.code.localeCompare(b.code),
+  );
+  for (const lang of localized) {
+    if (!norm(`${lang.label.name} ${lang.native} ${lang.english} ${lang.code}`).includes(query))
+      continue;
     const button: HTMLButtonElement = document.createElement("button");
     button.type = "button";
     button.className = "language-option";
     button.dataset.locale = lang.code;
     button.setAttribute("aria-pressed", String(lang.code === locale));
     const name: HTMLSpanElement = document.createElement("span");
-    name.textContent = lang.native;
-    name.lang = lang.code;
+    name.textContent = lang.label.name;
+    name.lang = lang.label.lang;
     name.dir = "auto";
     const code: HTMLElement = document.createElement("small");
     code.textContent = lang.code.toUpperCase();
@@ -283,7 +246,7 @@ function setLocale(next: string, persist = true): void {
   if (!resolved) return;
   locale = resolved;
   if (persist) save("seng-locale", locale);
-  root.lang = locale;
+  root.lang = localeTag(locale);
   root.dir = rtl.has(locale) ? "rtl" : "ltr";
   element("localeCode").textContent = locale.toUpperCase();
   obs.disconnect();

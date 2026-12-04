@@ -59,11 +59,11 @@
   .brand-block h1 {
     font-size: clamp(1.25rem, 3vw, 1.75rem);
   }
-  .panel-workspace:not([data-panels-ready]) .card:not(:first-child) {
-    display: none;
-  }
   .card {
     padding: clamp(16px, 3vw, 26px);
+  }
+  .panel-workspace:not([data-panels-ready]) .card:not(:first-child) {
+    display: none;
   }
   .compact-feedback.session-message.success:not(:empty),
   .compact-feedback.session-message.error:not(:empty) {

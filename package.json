@@ -1,5 +1,5 @@
 {
-  "name": "vehicle-park-rego-javafx-web-ui",
+  "name": "christchurch-airport-parking",
   "version": "1.0.0",
   "description": "Web UI demo of ported JavaFX GUI software engineering projects completed at the University of Canterbury: (SENG201) Christchurch International Airport Parking, integrated with (SENG301) NZTA WoF Vehicle Registration.",
   "private": true,
@@ -7,13 +7,13 @@
   "author": "uni-projects-demos",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/uni-projects-demos/vehicle-park-rego-javafx-web-ui.git"
+    "url": "git+https://github.com/uni-projects-demos/christchurch-airport-parking.git"
   },
   "bugs": {
-    "url": "https://github.com/uni-projects-demos/vehicle-park-rego-javafx-web-ui/issues"
+    "url": "https://github.com/uni-projects-demos/christchurch-airport-parking/issues"
   },
   "engines": {
-    "node": ">=26.13"
+    "node": ">=26.14"
   },
   "scripts": {
     "clean": "rm -rf dist && mvn clean",
@@ -24,8 +24,8 @@
   },
   "devDependencies": {
     "@awesome.me/webawesome": "3.15.0",
-    "@biomejs/biome": "^2.6.8",
-    "@types/node": "24.0.4",
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "26.6.11",
     "esbuild": "0.28.2",
     "sass": "1.108.2",
     "typescript": "7.0.2"

@@ -6,7 +6,7 @@ type Direction = "arrivals" | "departures";
 interface Flight {
   airline: string;
   airlineLogo?: string;
-  flightNumbers: string[];
+  flightNums: string[];
   loc: string;
   scheduled: string;
   estimated?: string;
@@ -123,7 +123,7 @@ function render(): void {
     for (const flight of cached.board.flights) {
       const row: HTMLTableRowElement = rows.insertRow();
       airlineCell(row, flight);
-      addCell(row, flight.flightNumbers.join("\n")).className = "flight-board__numbers";
+      addCell(row, flight.flightNums.join("\n")).className = "flight-board__numbers";
       addCell(row, flight.loc);
       addCell(row, localTime(flight.scheduled));
       addCell(row, localTime(flight.estimated));

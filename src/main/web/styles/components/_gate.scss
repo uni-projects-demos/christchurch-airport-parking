@@ -104,9 +104,9 @@
   color: #a03636;
   border-color: #ebceca;
 }
-.session-message:not(.success):not(.error),
+.compact-feedback,
 .session-message:empty,
-.compact-feedback {
+.session-message:not(.success):not(.error) {
   display: none;
 }
 
