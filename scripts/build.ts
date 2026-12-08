@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -88,6 +88,11 @@ export async function copyRuntime(): Promise<void> {
 
 export async function copyHtml(): Promise<void> {
   await copyFile("../src/main/web/index.html", "../dist/index.html");
+  await copyFile("../src/main/web/site.webmanifest", "../dist/site.webmanifest");
+
+  await cp("../public", "../dist/public", {
+    recursive: true,
+  });
 }
 
 export async function buildStyles(): Promise<void> {

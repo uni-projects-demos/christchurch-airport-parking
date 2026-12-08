@@ -13,7 +13,7 @@
     "url": "https://github.com/uni-projects-demos/christchurch-airport-parking/issues"
   },
   "engines": {
-    "node": ">=26.14"
+    "node": ">=26.13"
   },
   "scripts": {
     "clean": "rm -rf dist && mvn clean",

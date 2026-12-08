@@ -42,6 +42,9 @@ public final class AirportParkingWebApp {
 	private final LegacyEngine legacy = new LegacyEngine();
 	private final ModernEngine modern = new ModernEngine();
 
+	@JSBody(script = "return window.location.hash;")
+	private static native String locationHash();
+
 	static void main() {
 		new AirportParkingWebApp().start();
 	}
@@ -87,7 +90,7 @@ public final class AirportParkingWebApp {
 		onDataClick("vehicleList", "plate", this::selectRegistrationVehicle);
 
 		switchMode(AppMode.MODERN);
-		showPage(AppPage.PARKING);
+		showPage("#registration".equalsIgnoreCase(locationHash()) ? AppPage.REGO : AppPage.PARKING);
 		refreshRegistrationUI();
 	}
 

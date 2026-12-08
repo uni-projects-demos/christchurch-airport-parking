@@ -69,6 +69,7 @@ function schedule(javaChanged: boolean): void {
 }
 const watchers: FSWatcher[] = [
   watch(resolve(projectRoot, "src/main/web"), { recursive: true }, (): void => schedule(false)),
+  watch(resolve(projectRoot, "public"), { recursive: true }, (): void => schedule(false)),
   watch(
     resolve(projectRoot, "src/main/java"),
     { recursive: true },
